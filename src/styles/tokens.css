@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Bug Hunter Editorial Design Tokens (Flora.ai-inspired calm palette)
+   Edit these variables to adjust fonts, colors, or section spacing.
+   ========================================================================== */
+
+:root {
+  /* Core 5-colour editorial palette */
+  --bg-alabaster: #f6f4ef;
+  --surface-ivory: #ffffff;
+  --ink: #16191d;
+  --graphite: #5e646e;
+  --sage: #2e6b5e;
+
+  /* Derived soft tints & hairline rules */
+  --surface-tint: #efece4;
+  --surface-code: #f9f8f5;
+  --sage-soft: rgba(46, 107, 94, 0.1);
+  --sage-border: rgba(46, 107, 94, 0.28);
+  --border-hairline: rgba(22, 25, 29, 0.11);
+  --shadow-soft: 0 22px 54px rgba(22, 25, 29, 0.055);
+
+  /* Semantic diagnostic accents for code snippets & Live Lab */
+  --bug-terracotta: #b93815;
+  --bug-terracotta-bg: rgba(185, 56, 21, 0.09);
+  --warn-ochre: #a16207;
+  --warn-ochre-bg: rgba(161, 98, 7, 0.1);
+  --info-slate: #1d4ed8;
+  --info-slate-bg: rgba(29, 78, 216, 0.08);
+  --ok-sage: #2e6b5e;
+  --ok-sage-bg: rgba(46, 107, 94, 0.1);
+
+  /* Typography */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Layout & editorial rhythm */
+  --container-max: 1180px;
+  --gutter: clamp(1.1rem, 4vw, 2.75rem);
+  --section-pad: clamp(4.75rem, 9vw, 8.5rem);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  /* Gentle motion timing */
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-med: 500ms;
+}
