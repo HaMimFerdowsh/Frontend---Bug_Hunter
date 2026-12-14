@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import {
@@ -47,16 +47,28 @@ export default function EditorPage() {
   const [result, setResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [copied, setCopied] = useState(false);
+  const abortRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  // Abort any in-flight scan or copy timer on unmount
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort('unmount');
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Load snippet if navigated from Common Bugs page
   useEffect(() => {
     if (location.state?.code) {
+      abortRef.current?.abort('cancelled');
       setCode(location.state.code);
       if (location.state.language) {
         setLanguage(location.state.language);
       }
       setStatus('idle');
       setResult(null);
+      setErrorMessage('');
     }
   }, [location.state]);
 
@@ -92,12 +104,19 @@ export default function EditorPage() {
       return;
     }
 
+    abortRef.current?.abort('cancelled');
+
     setStatus('loading');
     setErrorMessage('');
     setResult(null);
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), API_CONFIG.TIMEOUT_MS);
+    abortRef.current = controller;
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort('timeout');
+    }, API_CONFIG.TIMEOUT_MS);
 
     try {
       const response = await fetch(API_CONFIG.ENDPOINT_URL, {
@@ -137,7 +156,10 @@ export default function EditorPage() {
       setStatus('success');
     } catch (err) {
       clearTimeout(timer);
-      if (err.name === 'AbortError') {
+      if (controller.signal.aborted && !timedOut) {
+        return;
+      }
+      if (timedOut || err?.name === 'AbortError') {
         setStatus('timeout');
         setErrorMessage('The request took too long. Your backend might be waking up—please retry.');
       } else {
@@ -150,10 +172,15 @@ export default function EditorPage() {
                 '. Check your connection or verify VITE_API_URL in src/config/api.js.'
         );
       }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   }
 
   function handleClear() {
+    abortRef.current?.abort('cancelled');
     setCode('');
     setStatus('idle');
     setResult(null);
@@ -161,6 +188,7 @@ export default function EditorPage() {
   }
 
   function handleExample(example) {
+    abortRef.current?.abort('cancelled');
     setLanguage(example.language);
     setCode(example.code);
     setStatus('idle');
@@ -173,7 +201,8 @@ export default function EditorPage() {
     try {
       await navigator.clipboard.writeText(result.fixedCode);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard fallback ignored
     }

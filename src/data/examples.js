@@ -140,7 +140,7 @@ int main() {
   console.log("Five");
 }`,
     fullBuggyCode: `const count = 5;
-if (count == 5) {
+if (count == "5") {
   console.log("Five");
 }`,
   },
