@@ -6,11 +6,16 @@
  * Never place secret API keys in frontend code.
  */
 
-const BASE_URL = (
+const BACKEND_URL = (
   import.meta.env.VITE_API_URL || 'https://bughunter-chi.vercel.app'
 ).replace(/\/+$/, '');
 
+// Route browser requests through same-origin /api proxy (Vite in dev, api/[...path].js on Vercel)
+// to prevent CORS preflight blocks from the backend's origin allowlist.
+const BASE_URL = '/api';
+
 export const API_CONFIG = {
+  BACKEND_URL,
   BASE_URL,
 
   // Primary rule/parser bug-hunting endpoint (POST /review)
